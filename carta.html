@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carta Animada</title>
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+    min-height: 350vh;
+  }
+
+  /* ── Cenário fixo enquanto o usuário rola ── */
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+
+  .hint {
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Georgia', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0);    opacity: 0.55; }
+    50%       { transform: translateY(7px); opacity: 1;    }
+  }
+
+  /* ── Container 3D ── */
+  .scene {
+    position: relative;
+    width: 340px;
+    height: 230px;
+    perspective: 900px;
+    perspective-origin: 50% 25%;
+  }
+
+  /* ════════════════════════════════
+     CARTA  (fica atrás do envelope)
+  ════════════════════════════════ */
+  .letter {
+    position: absolute;
+    left: 22px;
+    bottom: 18px;
+    width: calc(100% - 44px);
+    height: 205px;
+    z-index: 1;
+
+    background: #fffef5;
+    border-radius: 2px;
+    padding: 22px 22px 16px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.15);
+
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11px;
+    line-height: 1.95;
+    color: #4a3728;
+
+    /* Pautas sutis */
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 21.5px,
+      rgba(150,120,80,0.12) 21.5px,
+      rgba(150,120,80,0.12) 22.5px
+    );
+
+    animation: letterRise linear both;
+    animation-timeline: scroll(root);
+    animation-range: 40% 80%;
+  }
+
+  @keyframes letterRise {
+    from { transform: translateY(0);      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));  }
+    to   { transform: translateY(-158px); filter: drop-shadow(0 14px 22px rgba(0,0,0,0.3)); }
+  }
+
+  /* ════════════════════════════════
+     CORPO DO ENVELOPE
+  ════════════════════════════════ */
+  .envelope {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 5px;
+    background: #e4cfa0;
+    box-shadow:
+      0 10px 40px rgba(0,0,0,0.35),
+      0 2px 8px rgba(0,0,0,0.15),
+      inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
+  /* Linhas de dobra em X */
+  .envelope::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+    background:
+      linear-gradient(
+        to bottom-right,
+        transparent calc(50% - 0.8px),
+        rgba(139,104,60,0.4) calc(50% - 0.8px),
+        rgba(139,104,60,0.4) calc(50% + 0.8px),
+        transparent calc(50% + 0.8px)
+      ),
+      linear-gradient(
+        to bottom-left,
+        transparent calc(50% - 0.8px),
+        rgba(139,104,60,0.4) calc(50% - 0.8px),
+        rgba(139,104,60,0.4) calc(50% + 0.8px),
+        transparent calc(50% + 0.8px)
+      );
+  }
+
+  /* Aba inferior (triângulo de baixo) */
+  .envelope::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 58%;
+    background: #ceaf78;
+    clip-path: polygon(0% 100%, 50% 8%, 100% 100%);
+    border-radius: 0 0 5px 5px;
+  }
+
+  /* ════════════════════════════════
+     ABA SUPERIOR (abre no scroll)
+  ════════════════════════════════ */
+  .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    z-index: 3;
+
+    background: #d8bf8e;
+    clip-path: polygon(0% 0%, 100% 0%, 50% 93%);
+
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+
+    animation: flapOpen linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0% 45%;
+  }
+
+  /* Gradiente de sombra na aba */
+  .flap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0% 0%, 100% 0%, 50% 93%);
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.18) 0%,
+      rgba(0,0,0,0.12) 100%
+    );
+  }
+
+  @keyframes flapOpen {
+    from { transform: rotateX(0deg);    }
+    to   { transform: rotateX(-180deg); }
+  }
+
+  /* ════════════════════════════════
+     SELO DE CERA
+  ════════════════════════════════ */
+  .seal {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #c0392b, #7b241c);
+    box-shadow:
+      0 2px 10px rgba(0,0,0,0.55),
+      inset 0 1px 0 rgba(255,120,120,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+
+    animation: sealPop linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0% 18%;
+  }
+
+  @keyframes sealPop {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1);   }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  }
+
+  /* ════════════════════════════════
+     AVISO DE COMPATIBILIDADE
+  ════════════════════════════════ */
+  @supports not (animation-timeline: scroll()) {
+    .compat-warning {
+      display: block;
+    }
+  }
+
+  .compat-warning {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(200, 50, 50, 0.85);
+    color: white;
+    font-family: sans-serif;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-align: center;
+    z-index: 999;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <p class="hint">↓ role para abrir a carta</p>
+
+  <div class="scene">
+
+    <!-- Carta (z:1 — atrás do envelope, sobe no scroll) -->
+    <div class="letter">
+      <p style="font-style:italic; margin-bottom:10px; color:#7a5c42; font-size:12px;">
+        Querida amiga,
+      </p>
+      <p>
+        Espero que você esteja bem. Sinto sua falta todos os dias
+        desde que você foi embora. Aconteceu tanta coisa que eu
+        precisava te contar...
+      </p>
+      <p style="margin-top:10px;">
+        Guardo cada memória nossa como um tesouro.
+        Volte logo, está bem?
+      </p>
+      <p style="margin-top:18px; font-style:italic; color:#7a5c42;">
+        Com todo carinho,<br>
+        <strong>Sua amiga de sempre</strong> ♡
+      </p>
+    </div>
+
+    <!-- Corpo do envelope (z:2 — cobre a carta por dentro) -->
+    <div class="envelope"></div>
+
+    <!-- Aba superior (z:3 — gira e abre no scroll) -->
+    <div class="flap"></div>
+
+    <!-- Selo de cera (z:4 — some ao abrir) -->
+    <div class="seal">♡</div>
+
+  </div>
+</div>
+
+<!-- Aviso para Firefox/Safari que ainda não suportam scroll-driven animations -->
+<div class="compat-warning">
+  A animação requer Chrome 115+ ou Edge 115+.
+</div>
+
+</body>
+</html>
